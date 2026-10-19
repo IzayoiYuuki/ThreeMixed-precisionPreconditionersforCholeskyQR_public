@@ -1,0 +1,8 @@
+*.exe
+*.o
+*.a
+.vscode/
+*.txt
+out_*.csv
+*.pdf
+oldcode/
