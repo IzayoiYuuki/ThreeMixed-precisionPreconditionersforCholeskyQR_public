@@ -1,8 +1,10 @@
 # Mixed-precision preconditioners for CholeskyQR
 
+Welcome!
+
 ## 1. About
 
-This repository contains the CUDA implementation and numerical experiments for the paper *Mixed-precision preconditioners for CholeskyQR*.
+This repository contains the CUDA implementation and numerical experiments for the paper *Mixed-precision preconditioners for CholeskyQR* by Yuqi Liu and Massimiliano Fasi.
 
 ## 2. Testing and figures
 
