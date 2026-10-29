@@ -72,7 +72,6 @@ fTime = plot_runtime_breakdown(time, iterationCounts, timeAlgorithmNames, ...
     componentNames, componentColors, 'Tolerance: \(\kappa_2(Q_{\rm p}) < 10\)');
 exportgraphics(fTime, './fig3_timebar_1e1.pdf', ...
     'ContentType', 'vector', 'BackgroundColor', 'none');
-exportgraphics(fTime, './fig3_timebar_1e1.png', 'Resolution', 200);
 
 %% Runtime to convergence: stacked bar chart, tol = 10^8
 % Paper Figure 4 (Section 4.3, p. 17).
@@ -89,7 +88,6 @@ fTime = plot_runtime_breakdown(time, iterationCounts, timeAlgorithmNames, ...
     componentNames, componentColors, 'Tolerance: \(\kappa_2(Q_{\rm p}) < 10^8\)');
 exportgraphics(fTime, './fig4_timebar_1e8.pdf', ...
     'ContentType', 'vector', 'BackgroundColor', 'none');
-exportgraphics(fTime, './fig4_timebar_1e8.png', 'Resolution', 200);
 
 if timeOnly
     return;
@@ -198,10 +196,10 @@ exportgraphics(fCondSize, './fig2_condhist.pdf', ...
 % Data: out_fig1_5iter.csv; m = 1e6, n = 100, target kappa(X) = 10.^(0:15).
 % Show the initial condition number and iterations 1--5 for each algorithm.
 
-% Draw all algorithms together in a 3-by-4 layout.
-fCond = figure('Units', 'centimeters', 'Position', [2, 2, 26, 17]);
+% Draw all algorithms in a 4-by-3 layout, with the legend in the last tile.
+fCond = figure('Units', 'centimeters', 'Position', [2, 2, 20, 22]);
 
-condLayout = tiledlayout(fCond, 3, 4, ...
+condLayout = tiledlayout(fCond, 4, 3, ...
     'TileSpacing', 'compact', 'Padding', 'compact');
 
 for i = 1:numel(conditionAlgorithms)
@@ -235,14 +233,9 @@ end
 xlabel(condLayout, '\(\kappa_2(X)\)', 'Interpreter', 'latex', 'FontSize', 15);
 ylabel(condLayout, '\(\kappa_2(Q_{\rm p})\)', 'Interpreter', 'latex', 'FontSize', 15);
 
-exportgraphics(fCond, './fig1_5iter.pdf', ...
-    'ContentType', 'vector', 'BackgroundColor', 'none');
-
-% Figure 1's common legend, exported separately for the paper layout.
-% These are legend handles only; no additional numerical data are read.
-fCondLgd = figure('Units', 'centimeters', 'Position', [2, 2, 20, 2.2], 'Color', 'w');
-
-axLgd = axes(fCondLgd, 'Position', [0, 0, 1, 1], 'Visible', 'off');
+% Use the lower-right tile for Figure 1's common legend.
+axLgd = nexttile(condLayout, 12);
+axis(axLgd, 'off');
 
 hold(axLgd, 'on');
 
@@ -257,10 +250,14 @@ end
 lgdNames = compose('%d iters ', 0:5);
 
 lgd = legend(axLgd, legendHandles, lgdNames, 'Interpreter', 'latex', ...
-    'Orientation', 'horizontal', 'NumColumns', 6, 'FontSize', 12, ...
-    'Units', 'normalized', 'Position', [0.12, 0.2, 0.73, 0.40]);
+    'NumColumns', 1, 'FontSize', 12, 'Location', 'none');
+drawnow;
+lgd.Units = 'normalized';
+tilePos = axLgd.Position;
+lgd.Position(1) = tilePos(1) + (tilePos(3) - lgd.Position(3)) / 2;
+lgd.Position(2) = tilePos(2) + (tilePos(4) - lgd.Position(4)) / 2;
 
-exportgraphics(fCondLgd, './fig1_5iter_legend.pdf', ...
+exportgraphics(fCond, './fig1_5iter.pdf', ...
     'ContentType', 'vector', 'BackgroundColor', 'none');
 
 
