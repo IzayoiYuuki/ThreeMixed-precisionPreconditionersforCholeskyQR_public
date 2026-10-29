@@ -528,6 +528,16 @@ AlgorithmHistory run_mpEVDQR(
     ConditionNumberWorkspace& condition_workspace,
     FactorizationCheckWorkspace& check_workspace);
 
+AlgorithmHistory run_LUCQR(
+    CudaContext& context,
+    const double* A_device,
+    int m,
+    int n,
+    int max_sweeps,
+    double initial_condition,
+    ConditionNumberWorkspace& condition_workspace,
+    FactorizationCheckWorkspace& check_workspace);
+
 AlgorithmHistory run_mpLUCQR(
     CudaContext& context,
     const double* A_device,

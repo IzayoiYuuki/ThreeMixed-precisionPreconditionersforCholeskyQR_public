@@ -47,6 +47,7 @@ struct ConviterHistory {
     std::vector<double> SCQR;
     std::array<std::vector<double>, kMpShifts.size()> mpSCQR;
     std::vector<double> mpEVDQR;
+    std::vector<double> LUCQR;
     std::vector<double> mpLUCQR;
     std::vector<double> mpHQR;
     std::vector<double> RCQR_sign;
@@ -57,6 +58,7 @@ struct ConviterHistory {
     std::vector<double> SCQR_residual;
     std::array<std::vector<double>, kMpShifts.size()> mpSCQR_residual;
     std::vector<double> mpEVDQR_residual;
+    std::vector<double> LUCQR_residual;
     std::vector<double> mpLUCQR_residual;
     std::vector<double> mpHQR_residual;
     std::vector<double> RCQR_sign_residual;
@@ -201,6 +203,18 @@ ConviterHistory run_mpqr_conviter(const double* A_device,
     history.mpEVDQR = std::move(mpEVDQR.condition_number);
     history.mpEVDQR_residual = std::move(mpEVDQR.reconstruction_residual);
 
+    mpqr::detail::AlgorithmHistory LUCQR = mpqr::detail::run_LUCQR(
+        context,
+        A_device,
+        m,
+        n,
+        kMaxSweeps,
+        initial_condition,
+        condition_workspace,
+        check_workspace);
+    history.LUCQR = std::move(LUCQR.condition_number);
+    history.LUCQR_residual = std::move(LUCQR.reconstruction_residual);
+
     mpqr::detail::AlgorithmHistory mpLUCQR = mpqr::detail::run_mpLUCQR(
         context,
         A_device,
@@ -300,6 +314,8 @@ void print_history(const ConviterHistory& history) {
                           history.mpSCQR_residual[2]);
     mpqr::output::history("mpEVDQR", history.mpEVDQR,
                           history.mpEVDQR_residual);
+    mpqr::output::history("LUCQR", history.LUCQR,
+                          history.LUCQR_residual);
     mpqr::output::history("mpLUCQR", history.mpLUCQR,
                           history.mpLUCQR_residual);
     mpqr::output::history("mpHQR", history.mpHQR,

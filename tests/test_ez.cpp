@@ -16,6 +16,8 @@ void print_history(const mpqr::MpqrConditionHistory& history) {
                           history.mpSCQR_residual);
     mpqr::output::history("mpEVDQR", history.mpEVDQR,
                           history.mpEVDQR_residual);
+    mpqr::output::history("LUCQR", history.LUCQR,
+                          history.LUCQR_residual);
     mpqr::output::history("mpLUCQR", history.mpLUCQR,
                           history.mpLUCQR_residual);
     mpqr::output::history("mpHQR", history.mpHQR,

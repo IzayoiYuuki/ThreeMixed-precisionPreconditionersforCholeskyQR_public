@@ -81,6 +81,7 @@ The build generates the static library `lib/libmpqr.a` and the test executables 
 | `SCQR.cu` | Forms the Gram matrix and computes a shifted Cholesky preconditioner entirely in FP64. |
 | `mpSCQR.cu` | Forms the Gram matrix in FP32, then computes its shifted Cholesky factorization in FP64. |
 | `mpEVDQR.cu` | Forms the Gram matrix in FP32 and builds the preconditioner using an FP64 symmetric eigendecomposition. |
+| `LUCQR.cu` | Applies pivoted LU and forms the Gram matrix of L, followed by a Cholesky decomposition, to construct a triangular preconditioner. |
 | `mpLUCQR.cu` | Uses FP32 pivoted LU and the Gram matrix of L, followed by FP64 Cholesky, to construct a triangular preconditioner. |
 | `mpHQR.cu` | Uses the R factor from an FP32 Householder QR factorization as the preconditioner. |
 | `RCQR.cu` | Computes a sparse-sign or Gaussian sketch and its QR factorization in FP64 to obtain the preconditioner. |

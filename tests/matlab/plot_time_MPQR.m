@@ -1,13 +1,19 @@
-clear;
+function plot_time_MPQR(timeOnly)
+% Pass true to regenerate only the timebars from out_fig34_timebar.csv.
+
+if nargin < 1
+    timeOnly = false;
+end
+
 close all;
 rng(0);
 
 %% Plot styles
 
-algorithmMarks = ["-x", "-o", "-p", "-<", "-+", "->", "-s", "-d", "-^", "-v"];
+algorithmMarks = ["-x", "-o", "-p", "-<", "-+", "->", "-s", "-d", "-^", "-v", "-h"];
 algorithmColors = {[65,105,225]/255, [255,165,0]/255, [0,150,136]/255, ...
     [255,105,180]/255, [60,179,113]/255, [128,128,0]/255, ...
-    [178,34,34]/255, [0,139,139]/255, [105,105,105]/255, [123,104,238]/255};
+    [178,34,34]/255, [0,139,139]/255, [105,105,105]/255, [123,104,238]/255, [139,69,19]/255};
 
 componentNames = {"\(X^{\top}X\)", "\(L^{\top}L\)", "Sketching", ...
     "Binary32 factorizations", "Binary64 factorizations", "\(XR^{-1}\)", ...
@@ -18,6 +24,7 @@ componentColors = [95,105,225; 0,0,250; 255,165,0; 255,105,180; ...
 algorithmOrder = {'SCQR'
                   'mpSCQR'
                   'mpEVDQR'
+                  'LUCQR'
                   'mpLUCQR'
                   'mpHQR'
                   'RCQR_Sign'
@@ -28,6 +35,7 @@ algorithmOrder = {'SCQR'
 algorithmNames = {'SCQR'
                   'mpSCQR'
                   'mpEVDQR'
+                  'LUCQR'
                   'mpLUCQR'
                   'mpHQR'
                   'RCQR (sparse sign)'
@@ -40,7 +48,8 @@ algorithmNames = {'SCQR'
 % out_fig34_timebar.csv supplies both timings and their convergence histories.
 % out_fig1_5iter.csv supplies the separate condition-number scan for Figure 1.
 [timeTable, condTable, targetKappa, conditionData] = ...
-    parse_MPQR_output('out_fig34_timebar.csv', 'out_fig1_5iter.csv', algorithmOrder);
+    parse_MPQR_output('out_fig34_timebar.csv', 'out_fig1_5iter.csv', ...
+        algorithmOrder, timeOnly);
 
 conditionAlgorithms = algorithmOrder( ...
     ismember(algorithmOrder, fieldnames(conditionData)));
@@ -63,6 +72,7 @@ fTime = plot_runtime_breakdown(time, iterationCounts, timeAlgorithmNames, ...
     componentNames, componentColors, 'Tolerance: \(\kappa_2(Q_{\rm p}) < 10\)');
 exportgraphics(fTime, './fig3_timebar_1e1.pdf', ...
     'ContentType', 'vector', 'BackgroundColor', 'none');
+exportgraphics(fTime, './fig3_timebar_1e1.png', 'Resolution', 200);
 
 %% Runtime to convergence: stacked bar chart, tol = 10^8
 % Paper Figure 4 (Section 4.3, p. 17).
@@ -79,6 +89,11 @@ fTime = plot_runtime_breakdown(time, iterationCounts, timeAlgorithmNames, ...
     componentNames, componentColors, 'Tolerance: \(\kappa_2(Q_{\rm p}) < 10^8\)');
 exportgraphics(fTime, './fig4_timebar_1e8.pdf', ...
     'ContentType', 'vector', 'BackgroundColor', 'none');
+exportgraphics(fTime, './fig4_timebar_1e8.png', 'Resolution', 200);
+
+if timeOnly
+    return;
+end
 
 %% Condition-number history for different n
 % Paper Figure 2 (Section 4.2, p. 15).
@@ -91,6 +106,7 @@ sizeAlgorithmOrder = {'SCQR'
                       'mpSCQR(1e-6)'
                       'mpSCQR(1e-5)'
                       'mpEVDQR'
+                      'LUCQR'
                       'mpLUCQR'
                       'mpHQR'
                       'RCQR_Sign'
@@ -102,6 +118,7 @@ sizeAlgorithmNames = {'SCQR'
                       'mpSCQR ($s=10^{-6}$)'
                       'mpSCQR ($s=10^{-5}$)'
                       'mpEVDQR'
+                      'LUCQR'
                       'mpLUCQR'
                       'mpHQR'
                       'RCQR (sparse sign)'
@@ -181,10 +198,10 @@ exportgraphics(fCondSize, './fig2_condhist.pdf', ...
 % Data: out_fig1_5iter.csv; m = 1e6, n = 100, target kappa(X) = 10.^(0:15).
 % Show the initial condition number and iterations 1--5 for each algorithm.
 
-% Draw all algorithms together in a 3-by-3 layout.
-fCond = figure('Units', 'centimeters', 'Position', [2, 2, 20, 17]);
+% Draw all algorithms together in a 3-by-4 layout.
+fCond = figure('Units', 'centimeters', 'Position', [2, 2, 26, 17]);
 
-condLayout = tiledlayout(fCond, 3, 3, ...
+condLayout = tiledlayout(fCond, 3, 4, ...
     'TileSpacing', 'compact', 'Padding', 'compact');
 
 for i = 1:numel(conditionAlgorithms)
@@ -247,6 +264,9 @@ exportgraphics(fCondLgd, './fig1_5iter_legend.pdf', ...
     'ContentType', 'vector', 'BackgroundColor', 'none');
 
 
+end
+
+
 %% Local functions
 
 function fTime = plot_runtime_breakdown(time, iterationCounts, ...
@@ -273,6 +293,7 @@ for i = 1:numel(iterationCounts)
     end
 end
 hold off;
+ylim([0, max(barTops) + 4*yOffset]);
 grid on;
 
 set(gca, 'XTick', 1:numel(iterationCounts), 'XTickLabel', timeAlgorithmNames, ...
@@ -287,7 +308,7 @@ end
 
 
 function [timeTable, condTable, targetKappa, conditionData] = ...
-    parse_MPQR_output(timeFilename, condFilename, algorithmOrder)
+    parse_MPQR_output(timeFilename, condFilename, algorithmOrder, timeOnly)
 % Average timing runs and collect condition histories in plotting order.
 
 raw = read_MPQR_csv(timeFilename);
@@ -321,6 +342,12 @@ for j = 1:numel(orderedAlgorithms)
     values = nan(numel(sweeps), 1);
     values(locations) = avgCond.ConditionNumber(rows);
     condTable.(orderedAlgorithms{j}) = values;
+end
+
+targetKappa = [];
+conditionData = struct();
+if timeOnly
+    return;
 end
 
 raw = read_MPQR_csv(condFilename);
@@ -458,6 +485,8 @@ elseif contains(step, 'L^T L')
     componentIndex = 2;
 elseif contains(step, 'S*X') || contains(step, 'SpMM') || contains(step, 'SpMV')
     componentIndex = 3;
+elseif contains(step, 'FP64 LU')
+    componentIndex = 5;
 elseif contains(step, 'LU') || contains(step, 'Householder QR')
     componentIndex = 4;
 elseif contains(step, 'Cholesky') || ...

@@ -1,7 +1,7 @@
 include ../make.inc
 
 OBJS = utils.o sketch_matrix.o mpqr.o \
-       SCQR.o mpSCQR.o mpEVDQR.o mpLUCQR.o mpHQR.o \
+       SCQR.o mpSCQR.o mpEVDQR.o LUCQR.o mpLUCQR.o mpHQR.o \
        RCQR.o mpRCQR.o
 
 .PHONY: clean

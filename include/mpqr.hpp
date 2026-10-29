@@ -19,6 +19,7 @@ struct MpqrConditionHistory {
     std::vector<double> SCQR;
     std::vector<double> mpSCQR;
     std::vector<double> mpEVDQR;
+    std::vector<double> LUCQR;
     std::vector<double> mpLUCQR;
     std::vector<double> mpHQR;
     std::vector<double> RCQR_sign;
@@ -31,6 +32,7 @@ struct MpqrConditionHistory {
     std::vector<double> SCQR_residual;
     std::vector<double> mpSCQR_residual;
     std::vector<double> mpEVDQR_residual;
+    std::vector<double> LUCQR_residual;
     std::vector<double> mpLUCQR_residual;
     std::vector<double> mpHQR_residual;
     std::vector<double> RCQR_sign_residual;

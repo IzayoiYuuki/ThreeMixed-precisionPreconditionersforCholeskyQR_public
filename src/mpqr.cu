@@ -122,6 +122,18 @@ MpqrConditionHistory run_mpqr(const double* A_device_col_major,
     history.mpEVDQR = std::move(mpEVDQR.condition_number);
     history.mpEVDQR_residual = std::move(mpEVDQR.reconstruction_residual);
 
+    detail::AlgorithmHistory LUCQR = detail::run_LUCQR(
+        context,
+        A_device_col_major,
+        m,
+        n,
+        options.max_sweeps,
+        initial_condition,
+        condition_workspace,
+        check_workspace);
+    history.LUCQR = std::move(LUCQR.condition_number);
+    history.LUCQR_residual = std::move(LUCQR.reconstruction_residual);
+
     detail::AlgorithmHistory mpLUCQR = detail::run_mpLUCQR(
         context,
         A_device_col_major,
